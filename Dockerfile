@@ -3,7 +3,7 @@
 # Dependabot suggests the next ones.
 
 # 1. The page: web/index.html, minified
-FROM node:24-trixie-slim AS web
+FROM node:26-trixie-slim AS web
 WORKDIR /web
 COPY web/package.json web/package-lock.json ./
 # no install scripts: nothing here needs one, and they are the usual way in for a hijacked package

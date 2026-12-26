@@ -47,9 +47,10 @@ def test_only_the_maker_s_devices():
 
 
 def test_the_answers_to_a_search(monkeypatch):
+    """Who answers is looked at, in the app's own places: what the answer says about where to look could be forged."""
+
     async def whole():
-        port = await description(denon("Lounge"))
-        good = f"http://127.0.0.1:{port}/d.xml"
+        monkeypatch.setattr(find, "DESCRIPTIONS", ((await description(denon("Lounge")), "/d.xml"),))
 
         class Device(asyncio.DatagramProtocol):
             def connection_made(self, transport):
@@ -57,13 +58,7 @@ def test_the_answers_to_a_search(monkeypatch):
 
             def datagram_received(self, data, sender):
                 assert data.startswith(b"M-SEARCH * HTTP/1.1\r\n")
-                for place in (
-                    good,
-                    "http://192.168.1.1/admin?reboot",
-                    "https://127.0.0.1/",
-                    "file:///etc/passwd",
-                    "\xff",
-                ):  # not its own address
+                for place in ("http://127.0.0.1:1/reboot", "http://192.168.1.1/admin?reboot", "file:///etc/passwd", "\xff"):
                     self.transport.sendto(f"HTTP/1.1 200 OK\r\nLocation: {place}\r\n\r\n".encode(), sender)
 
         transport, _ = await asyncio.get_running_loop().create_datagram_endpoint(Device, local_addr=("127.0.0.1", 0))
@@ -72,15 +67,16 @@ def test_the_answers_to_a_search(monkeypatch):
         monkeypatch.setattr(find, "WAIT", 0.4)
         asked = []
         real = find._describe
-        monkeypatch.setattr(find, "private", lambda address: True)  # the stand-in is on this machine
         monkeypatch.setattr(find, "_describe", lambda client, host, url: asked.append(url) or real(client, host, url))
+        assert await find.find_receivers() == [] == asked  # this machine isn't an address on a home network
+        monkeypatch.setattr(find, "private", lambda address: True)
         found = await find.find_receivers()
         transport.close()
-        return found, asked, good
+        return found, asked, f"http://127.0.0.1:{find.DESCRIPTIONS[0][0]}/d.xml"
 
-    found, asked, good = asyncio.run(whole())
+    found, asked, own_place = asyncio.run(whole())
     assert found == [{"host": "127.0.0.1", "name": "Lounge", "model": "Denon AVR-S660H"}]
-    assert asked == [good]
+    assert asked == [own_place]
 
 
 def test_every_address_is_tried_when_nobody_answers(monkeypatch):

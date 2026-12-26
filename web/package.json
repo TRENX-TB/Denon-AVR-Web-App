@@ -1,6 +1,6 @@
 {
   "name": "denon-avr-web-app",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "private": true,
   "description": "The page of the Denon AVR web remote",
   "license": "MIT",

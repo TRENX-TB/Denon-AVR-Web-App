@@ -1,8 +1,14 @@
 # Changelog
 
+## 2.3.1
+
+- The search for a receiver only looks in places the app knows. Before, a device on your network could forge an answer that chose the page to open.
+- With a password set, a stolen login cookie no longer helps with guessing the password. You sign in once more after this update.
+
 ## 2.3.0
 
 - The browser's tab shows the name of your receiver, as the receiver itself gives it.
+- Fixed: a refused request could end in a broken connection instead of the reason.
 - The project's home on GitHub is now `TRENX-TB/Denon-AVR-Web-App`.
 
 ## 2.2.0

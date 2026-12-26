@@ -11,8 +11,18 @@ logger = logging.getLogger("denon-controller")
 # auto         search the network at every start (installs from before the setup page, without an address)
 # demo         the pretend receiver is on; the address of the real one is kept
 # env          the AVR_IP that was last seen, so a new one in the container's settings wins once
+# salt         makes this install's login cookie its own; only there if a password was ever set
 # setup_done   the setup page has been finished; setup_again: it was started again from the settings
-DEFAULTS = {"host": "", "auto": False, "demo": False, "env": "", "setup_done": False, "setup_again": False, "update_check": True}
+DEFAULTS = {
+    "host": "",
+    "auto": False,
+    "demo": False,
+    "env": "",
+    "setup_done": False,
+    "setup_again": False,
+    "update_check": True,
+    "salt": "",
+}
 
 
 class Store:

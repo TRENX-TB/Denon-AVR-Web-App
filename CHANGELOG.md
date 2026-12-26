@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.1
+
+- The search for a receiver only looks in places the app knows. Before, a device on your network could forge an answer that chose the page to open.
+- With a password set, a stolen login cookie no longer helps with guessing the password. You sign in once more after this update.
+- "Open Receiver Web Setup" also works with an IPv6 address.
+
 ## 2.3.0
 
 - The browser's tab shows the name of your receiver, as the receiver itself gives it.

@@ -5,6 +5,7 @@ import json
 import logging
 import os
 import re
+import secrets
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
@@ -62,6 +63,9 @@ page = Page().fresh()
 store = Store(os.getenv("CONFIG_DIR", "").strip() or HERE.parent / "config")
 receiver = Receiver(port=AVR_PORT, trusted=AVR_IP)
 updates = Updates(REPO, page.version)
+PASSWORD = os.getenv("APP_PASSWORD", "")
+if PASSWORD and not store["salt"]:
+    store.set(salt=secrets.token_hex(16))
 
 
 # ---------------------------------------------------------------- setup
@@ -113,7 +117,7 @@ app.add_middleware(
     Guard,
     rules=HostRules(os.getenv("ALLOWED_HOSTS", "")),
     limit=RateLimit(RATE, BURST),
-    login=Login(os.getenv("APP_USERNAME", "").strip() or "admin", os.getenv("APP_PASSWORD", "")),
+    login=Login(os.getenv("APP_USERNAME", "").strip() or "admin", PASSWORD, store["salt"]),
     frames=os.getenv("FRAME_ANCESTORS", ""),
 )
 

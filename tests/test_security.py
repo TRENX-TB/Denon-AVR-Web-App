@@ -5,6 +5,7 @@ import base64
 import hashlib
 import html
 import re
+import time
 
 import guard
 import pytest
@@ -28,7 +29,7 @@ def test_the_page_only_runs_its_own_scripts(folder):
     assert not re.search(r"unsafe-inline|unsafe-eval|https?:|\*", allowed)
     accents = sorted(set(re.findall(r'html\[data-accent="?(\w+)', page.text)))
     assert len(accents) == 10
-    codes = re.findall(r"<script>(.*?)</script>", page.text, re.S) + [f"setAccent('{a}')" for a in accents]
+    codes = re.findall(r"<script[^>]*>(.*?)</script[^>]*>", page.text, re.S | re.I) + [f"setAccent('{a}')" for a in accents]
     codes += [html.unescape(c) for c in re.findall(r' on[a-z]+="([^"$]+)"', page.text)]
     assert len(codes) > 80 and "pushScreen('tone', 'Bass & Treble', this)" in codes
     for code in codes:
@@ -119,6 +120,19 @@ def test_with_a_password(folder):
         assert app.get("/", headers={"cookie": f"denon_session={cookie}"}).status_code == 200  # who was in stays in
         assert "correct horse" not in app.said()
     assert "correct horse" not in "".join(p.read_text() for p in folder.iterdir())
+
+
+def test_the_cookie_gives_nothing_away(folder):
+    """It is slow to make, differs for each install, lasts over a restart, and ends with the password."""
+    started = time.process_time()
+    cookies = {guard.Login("me", "pw", salt).cookie for salt in ("a", "b")} | {guard.Login("me", "pw2", "a").cookie}
+    assert len(cookies) == 3 and time.process_time() - started > 0.03
+    signed_in = None
+    for password, expected in (("one", 401), ("one", 200), ("two", 401)):
+        with Server(folder, AVR_IP="192.168.77.7", APP_PASSWORD=password) as app:
+            assert app.get("/", headers={"cookie": f"denon_session={signed_in}"}).status_code == expected
+            app.get("/", headers={"authorization": "Basic " + base64.b64encode(f"admin:{password}".encode()).decode()})
+            signed_in = signed_in or app.web.cookies.get("denon_session")
 
 
 def test_a_lock_ends(monkeypatch):

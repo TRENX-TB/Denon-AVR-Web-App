@@ -12,7 +12,6 @@ import socket
 import struct
 import sys
 from collections.abc import Iterable
-from urllib.parse import urlsplit
 
 import httpx
 from defusedxml import ElementTree
@@ -38,7 +37,8 @@ async def find_receivers(networks: Iterable[ipaddress.IPv4Network] = ()) -> list
         found = await _ask_everyone(client)
         for network in networks:
             if not found:
-                found = await _try_each(client, network)
+                logger.info("Looking for a receiver on %s", network)
+                found = await _look_at(client, map(str, network.hosts()))
     devices = {d["host"]: d for d in found}.values()
     return sorted(devices, key=lambda d: (not re.match(r"(denon |marantz )?(av|sr|nr|cinema)", d["model"], re.I), d["name"]))
 
@@ -61,16 +61,13 @@ def home_networks(*seen: str | None) -> list[ipaddress.IPv4Network]:
 
 
 async def _ask_everyone(client: httpx.AsyncClient) -> list[dict]:
-    places: dict[str, str] = {}  # address -> where its description is
+    senders: set[str] = set()
 
     class Answers(asyncio.DatagramProtocol):
         def datagram_received(self, data: bytes, sender) -> None:
-            match = re.search(rb"^location:[ \t]*(\S+)", data, re.I | re.M)
-            # only the sender's own address: an answer must not send the app somewhere else
-            if match and len(places) < 200 and private(sender[0]):
-                url = match[1].decode("ascii", "ignore")
-                if url.startswith("http://") and urlsplit(url).hostname == sender[0]:
-                    places[url] = sender[0]
+            # Only who answered counts. The answer also says where to look, but anyone can forge one, so the app looks in its own places
+            if data.startswith(b"HTTP/1.1 200") and len(senders) < 200 and private(sender[0]):
+                senders.add(sender[0])
 
     loop, transports = asyncio.get_running_loop(), []
     for index in _interfaces():
@@ -94,8 +91,7 @@ async def _ask_everyone(client: httpx.AsyncClient) -> list[dict]:
     finally:
         for transport in transports:
             transport.close()
-    answers = await asyncio.gather(*(_describe(client, host, url) for url, host in places.items()))
-    return [a for a in answers if a]
+    return await _look_at(client, senders)
 
 
 def _interfaces() -> list[int]:
@@ -104,7 +100,8 @@ def _interfaces() -> list[int]:
     return [index for index, name in socket.if_nameindex() if not name.startswith(("lo", "docker", "veth", "br-", "virbr"))]
 
 
-async def _try_each(client: httpx.AsyncClient, network: ipaddress.IPv4Network) -> list[dict]:
+async def _look_at(client: httpx.AsyncClient, hosts: Iterable[str]) -> list[dict]:
+    """The receivers among these addresses"""
     at_once = asyncio.Semaphore(100)
 
     async def one(host: str) -> dict | None:
@@ -116,8 +113,7 @@ async def _try_each(client: httpx.AsyncClient, network: ipaddress.IPv4Network) -
                 return device
         return None
 
-    logger.info("Looking for a receiver on %s", network)
-    return [d for d in await asyncio.gather(*(one(str(ip)) for ip in network.hosts())) if d]
+    return [d for d in await asyncio.gather(*(one(host) for host in hosts)) if d]
 
 
 async def _open(host: str, port: int) -> bool:

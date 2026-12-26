@@ -1,0 +1,12 @@
+# Only what the image needs is let in
+*
+!app/
+!web/index.html
+!web/build.mjs
+!web/package.json
+!web/package-lock.json
+!requirements.txt
+!LICENSE
+!THIRD_PARTY.md
+**/__pycache__/
+**/.DS_Store

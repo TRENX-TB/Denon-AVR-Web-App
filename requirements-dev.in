@@ -1,0 +1,5 @@
+# For the tests and checks, on top of requirements.txt
+-r requirements.txt
+pip-audit
+pytest
+ruff

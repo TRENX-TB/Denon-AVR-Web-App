@@ -1,0 +1,25 @@
+# docker compose up -d --build        then open http://localhost:24660
+# Everything is asked when you first open it. A .env file is only needed for the settings in .env.example.
+services:
+  denon-avr-web:
+    build: .
+    image: denon-avr-web:latest
+    container_name: denon-avr-web
+    restart: unless-stopped
+    # On the host's own network the app hears the receiver announce itself. A network of the container's own works too: take this line
+    # out and add   ports: ["24660:24660"]   The app then tries each address of your home network.
+    network_mode: host
+    volumes:
+      - ${CONFIG_PATH:-denon-avr-web-data}:/config
+    env_file:
+      - path: .env
+        required: false
+    # Nothing in the container can be changed except the data folder, and it can't gain any rights
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 100
+    mem_limit: 256m
+
+volumes:
+  denon-avr-web-data:

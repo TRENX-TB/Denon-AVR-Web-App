@@ -1,0 +1,6 @@
+# What the server needs. requirements.txt is made from this file; see "Updating" in README.md.
+defusedxml
+fastapi
+httpx
+uvicorn
+websockets

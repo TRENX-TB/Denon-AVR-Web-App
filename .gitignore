@@ -1,0 +1,37 @@
+# Settings and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# The app's data: your receiver's address
+/config/
+/data/
+*.db
+*.sqlite*
+
+# Installed or built
+node_modules/
+dist/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+*~
+
+# Editors and systems
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

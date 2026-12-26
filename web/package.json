@@ -1,0 +1,14 @@
+{
+  "name": "denon-avr-web-app",
+  "version": "2.3.0",
+  "private": true,
+  "description": "The page of the Denon AVR web remote",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

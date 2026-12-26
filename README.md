@@ -1,7 +1,10 @@
 # Denon AVR web remote
 
-A self-hosted web remote for the **Denon AVR-S660H** receiver. One small Docker container, one web page that feels like an app on a phone, tablet or
-computer. Nothing goes to the cloud.
+A self-hosted web remote for **Denon receivers**. One small Docker container, one web page that feels like an app on a phone, tablet or computer. Nothing goes
+to the cloud.
+
+**Tested with the Denon AVR-S660H.** It will likely work with other Denon and Marantz network receivers too, as many use the same control commands. Settings
+your model doesn't have may show as not available. Tried it with another one? [Tell us how it went](https://github.com/TRENX-TB/Denon-AVR-Web-App/issues).
 
 [![CI](https://github.com/TRENX-TB/Denon-AVR-Web-App/actions/workflows/ci.yml/badge.svg)](https://github.com/TRENX-TB/Denon-AVR-Web-App/actions/workflows/ci.yml)
 
@@ -20,8 +23,6 @@ computer. Nothing goes to the cloud.
 - **A demo** with a pretend receiver, to try it without one
 - **Made for iPhone, iPad and desktop,** in the style of iOS 27, with a light, dark and colourful theme and ten accent colours
 - **Tells you about new versions** (and can be told not to). It never updates itself
-
-Other Denon and Marantz receivers with the same Telnet commands may work, but the AVR-S660H is what it's written for.
 
 ## Quick start
 

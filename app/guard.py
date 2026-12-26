@@ -18,7 +18,7 @@ import logging
 import re
 import socket
 import time
-from asyncio import get_running_loop
+from asyncio import get_running_loop, timeout
 from urllib.parse import urlsplit
 
 logger = logging.getLogger("denon-controller")
@@ -255,10 +255,24 @@ class Guard:
         return None
 
     @staticmethod
+    async def _read_rest(receive) -> None:
+        """What was still being sent, up to the usual limit: hanging up on it can lose the answer that says why."""
+        size, more = 0, True
+        try:
+            async with timeout(2):
+                while more and size <= MAX_BODY:
+                    message = await receive()
+                    size += len(message.get("body", b""))
+                    more = message.get("more_body", False)
+        except TimeoutError:
+            pass
+
+    @staticmethod
     async def _refuse(scope, receive, send, status: int, text: str):
         if scope["type"] == "websocket":
             await receive()
             return await send({"type": "websocket.close", "code": 1008, "reason": text[:100]})
+        await Guard._read_rest(receive)
         api = scope["path"].startswith("/api/")
         body = json.dumps({"error": text, "detail": text}) if api else text
         kind = b"application/json" if api else b"text/plain; charset=utf-8"

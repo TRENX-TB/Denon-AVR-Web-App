@@ -1,5 +1,6 @@
 """The app keeps its controls to itself: its scripts, the optional password, and what other websites can do."""
 
+import asyncio
 import base64
 import hashlib
 import html
@@ -53,6 +54,23 @@ def test_other_websites(folder):
         for name in ("192.168.1.5:24660", "[fd00::5]:24660", "tower:24660", "denon.home.arpa", "tower.tail1234.ts.net"):
             assert app.get("/api/app", headers={"host": name}).status_code == 200
         assert app.get("/").status_code == 200  # nobody started the setup again
+
+
+def test_a_refusal_always_arrives():
+    """The rest of the request is read before the answer: hanging up on it now and then lost the answer (2 in 1000 under load)."""
+    happened = []
+    parts = [{"type": "http.request", "body": b"a", "more_body": True}, {"type": "http.request", "body": b"b"}]
+
+    async def receive():
+        happened.append("read")
+        return parts.pop(0)
+
+    async def send(message):
+        happened.append(message.get("status", "sent"))
+
+    scope = {"type": "http", "method": "POST", "path": "/api/reset", "headers": [(b"host", b"evil.example")]}
+    asyncio.run(guard.Guard(None, guard.HostRules(), guard.RateLimit(1, 1))(scope, receive, send))
+    assert happened == ["read", "read", 421, "sent"]
 
 
 def test_heavy_requests_are_limited(folder):

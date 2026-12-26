@@ -5484,7 +5484,7 @@ function submitAsk(e) {
 }
 function openAvrWebControl() {
   if (currentState.demo) toast('The pretend receiver has no web page', 'warn');
-  else if (currentState.host) window.open(`http://${currentState.host.includes(':') ? `[${currentState.host}]` : currentState.host}`, '_blank', 'noopener');
+  else if (currentState.host) window.open(`http://${currentState.host}`, '_blank', 'noopener');
   else promptIpChange();
 }
 

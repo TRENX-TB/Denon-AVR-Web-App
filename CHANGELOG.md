@@ -3,6 +3,7 @@
 ## 2.3.0
 
 - The browser's tab shows the name of your receiver, as the receiver itself gives it.
+- Fixed: a refused request could end in a broken connection instead of the reason.
 - The project's home on GitHub is now `TRENX-TB/Denon-AVR-Web-App`.
 
 ## 2.2.0

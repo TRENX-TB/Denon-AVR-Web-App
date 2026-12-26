@@ -190,7 +190,7 @@ def test_a_port_that_is_taken(folder):
     import socket
 
     with socket.socket() as taken:
-        taken.bind(("0.0.0.0", 0))  # noqa: S104
+        taken.bind(("127.0.0.1", 0))
         taken.listen()
         with Server(folder, TCP_PORT_24660=str(taken.getsockname()[1])) as app:
             assert "can't be opened" in app.said()

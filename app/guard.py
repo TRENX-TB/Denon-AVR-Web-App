@@ -53,7 +53,7 @@ def content_policy(host: str, frames: str = "") -> str:
 def own_scripts(page: str) -> str:
     """The page with a list of its own scripts at the top: the browser is given the fingerprint of each one, and of each button's onclick,
     and runs nothing else that finds its way in. In the page, not in a header: some reverse proxies refuse headers this long."""
-    codes = re.findall(r"<script[^>]*>(.*?)</script>", page, re.S)
+    codes = re.findall(r"<script[^>]*>(.*?)</script[^>]*>", page, re.S | re.I)
     accents = sorted(set(re.findall(r'data-accent="?(\w+)', page)))
     for code in re.findall(r' on[a-z]+="([^"]+)"', page):
         code = html.unescape(code)
@@ -133,11 +133,14 @@ class RateLimit:
 
 class Login:
     """One name and password for the whole app, over HTTP Basic: the browser asks for it. Then a cookie carries it on, because
-    not every browser sends the password along when the page opens its web socket."""
+    not every browser sends the password along when the page opens its web socket.
 
-    def __init__(self, username: str = "admin", password: str = ""):
-        self.key = hashlib.sha256(f"{username}:{password}".encode()).digest() if password else None
-        self.cookie = hmac.digest(self.key, b"denon-avr-web session", "sha256").hex() if self.key else ""
+    The cookie is made from the password with scrypt and this install's own salt: slow on purpose, so a stolen cookie doesn't help with
+    guessing the password. Another password makes another cookie."""
+
+    def __init__(self, username: str = "admin", password: str = "", salt: str = ""):
+        self.key = f"{username}:{password}".encode() if password else None
+        self.cookie = hashlib.scrypt(self.key, salt=salt.encode(), n=2**14, r=8, p=1, dklen=32).hex() if self.key else ""
         self.wrong: dict[str, tuple[int, float]] = {}
 
     def remembered(self, headers: dict[str, str]) -> bool:
@@ -162,7 +165,7 @@ class Login:
             sent = base64.b64decode(sent, validate=True)
         except binascii.Error:
             sent = b""
-        if hmac.compare_digest(hashlib.sha256(sent).digest(), self.key):
+        if hmac.compare_digest(sent, self.key):
             return "ok"
         if len(self.wrong) > 1000:
             self.wrong.clear()

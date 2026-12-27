@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <CommunityApplications>
-  <Profile>TRENX-TB makes small, self-hosted web apps for the home, made to feel at home on a phone. They run on your own server, without accounts or a cloud, and are open source. Questions and bug reports are welcome on GitHub.</Profile>
+  <Profile>Hi, I'm TRENX-TB. I make small, self-hosted apps for things I use. No cloud, no accounts, and easy to use from a phone.</Profile>
   <Icon>https://raw.githubusercontent.com/TRENX-TB/Denon-AVR-Web-App/main/docs/icon.png</Icon>
   <WebPage>https://github.com/TRENX-TB</WebPage>
 </CommunityApplications>

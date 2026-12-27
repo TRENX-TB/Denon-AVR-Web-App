@@ -51,7 +51,7 @@ ruff check . && ruff format . && pytest
 | `tests/` | The tests, and the stand-in receiver |
 
 For a new version, raise it in `web/package.json` and in the page's `<meta name="version">` (the build stops if they differ), and add a `## 1.2.3` entry to
-`CHANGELOG.md`: running copies read both to tell people about it.
+`CHANGELOG.md`: running copies read both to tell people about it. Then publish a release with the tag `v1.2.3`: that builds, checks and publishes the image.
 
 ## Changing the page
 

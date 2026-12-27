@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.4.1
+
+- The title in the top bar is in the middle of the screen, and stays still while the address shrinks.
+- The theme button in the top bar is gone. The theme is under More → Appearance.
+
 ## 2.4.0
 
 - The remote and the volume are the first card on a phone. If you arranged the cards yourself, yours stay as they are.

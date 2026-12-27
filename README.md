@@ -4,8 +4,7 @@
 
 <p align="center">
   <b>A remote for Denon receivers: volume, inputs, sound modes and Zone 2.</b><br>
-  Self-hosted in one small Docker container. Made for iPhone and iPad.
-</p>
+  Self-hosted in one small Docker container.
 
 <p align="center">
   <a href="https://github.com/TRENX-TB/Denon-AVR-Web-App/actions/workflows/ci.yml"><img src="https://github.com/TRENX-TB/Denon-AVR-Web-App/actions/workflows/ci.yml/badge.svg" alt="CI"></a>

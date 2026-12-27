@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.2
+
+- No more haptics: the phone doesn't tick when you tap, and the switch for it is gone from App Settings.
+
 ## 2.4.1
 
 - The title in the top bar is in the middle of the screen, and stays still while the address shrinks.

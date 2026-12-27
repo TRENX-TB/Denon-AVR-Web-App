@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.4.0
+
+- The remote and the volume are the first card on a phone. If you arranged the cards yourself, yours stay as they are.
+- More room at the top: when you scroll and the title appears, the address shrinks to its coloured dot. Tapping it still works.
+- "Z2 On" stays on one line.
+
 ## 2.3.1
 
 - The search for a receiver only looks in places the app knows. Before, a device on your network could forge an answer that chose the page to open.

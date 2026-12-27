@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>A remote for Denon receivers: volume, inputs, sound modes and Zone 2.</b><br>
-  Self-hosted in one small Docker container. Made for iPhone and iPad.
+  Self-hosted in one small Docker container.
 </p>
 
 <p align="center">

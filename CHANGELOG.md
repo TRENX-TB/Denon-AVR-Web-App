@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.3
+
+- The icon of the chosen tab no longer flashes white when you change tabs.
+
 ## 2.4.2
 
 - No more haptics: the phone doesn't tick when you tap, and the switch for it is gone from App Settings.

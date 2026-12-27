@@ -122,16 +122,14 @@ docker run -d --name denon-avr-web --restart unless-stopped -p 24660:24660 \
 ### Unraid
 
 ```bash
-cd /mnt/user/appdata
-git clone https://github.com/TRENX-TB/Denon-AVR-Web-App.git denon-avr-web-src
-cd denon-avr-web-src
-docker build -t denon-avr-web:latest .
 mkdir -p /mnt/user/appdata/denon-avr-web && chown 99:100 /mnt/user/appdata/denon-avr-web
-cp unraid/denon-avr-web.xml /boot/config/plugins/dockerMan/templates-user/my-denon-avr-web.xml
+curl -fL -o /boot/config/plugins/dockerMan/templates-user/my-denon-avr-web.xml \
+  https://raw.githubusercontent.com/TRENX-TB/Denon-AVR-Web-App/main/unraid/denon-avr-web.xml
 ```
 
-Then **Docker → Add Container → Template → denon-avr-web**, check the port and the appdata folder, and **Apply**. The last command
-is for the first time only: it would replace the settings Unraid saved for the container.
+Then **Docker → Add Container → Template → denon-avr-web**, check the port and the appdata folder, and **Apply**. Unraid
+downloads the ready-made image, `ghcr.io/trenx-tb/denon-avr-web-app`. The last command is for the first time only: it would replace the settings Unraid
+saved for the container.
 
 **On br0 (a custom network)** the container has an IP address of its own, and Unraid ignores the port mapping. Give it a **Fixed IP
 address** that nothing else uses, outside your router's DHCP range, and open `http://THAT-IP:24660`, not your server's address. The
@@ -209,7 +207,7 @@ docker compose build --pull
 docker compose up -d
 ```
 
-On Unraid: `git pull`, `docker build --pull -t denon-avr-web:latest .`, then the container's **Edit → Apply** (a restart alone keeps the old version).
+On Unraid: **Docker → Check for Updates**, then **apply update** next to the container.
 
 **Its dependencies:** Dependabot opens pull requests every week for the Python and Node packages, the base images and the GitHub Actions, and CI builds, tests
 and scans each one. By hand, with Python 3.13:

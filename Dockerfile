@@ -22,6 +22,7 @@ RUN python -m venv --without-pip /venv \
 FROM python:3.13-slim-trixie
 LABEL org.opencontainers.image.title="Denon AVR web remote" \
       org.opencontainers.image.description="Self-hosted web remote for the Denon AVR-S660H receiver" \
+      org.opencontainers.image.source="https://github.com/TRENX-TB/Denon-AVR-Web-App" \
       org.opencontainers.image.licenses="MIT" \
       net.unraid.docker.webui="http://[IP]:[PORT:24660]/" \
       net.unraid.docker.icon="https://raw.githubusercontent.com/TRENX-TB/Denon-AVR-Web-App/main/docs/icon.png"

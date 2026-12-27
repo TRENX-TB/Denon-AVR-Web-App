@@ -1,18 +1,18 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>denon-avr-web</Name>
-  <Repository>denon-avr-web:latest</Repository>
-  <Registry/>
+  <Repository>ghcr.io/trenx-tb/denon-avr-web-app:latest</Repository>
+  <Registry>https://github.com/TRENX-TB/Denon-AVR-Web-App/pkgs/container/denon-avr-web-app</Registry>
   <Network>host</Network>
   <MyIP/>
   <Shell>sh</Shell>
   <Privileged>false</Privileged>
   <Support>https://github.com/TRENX-TB/Denon-AVR-Web-App/issues</Support>
   <Project>https://github.com/TRENX-TB/Denon-AVR-Web-App</Project>
-  <Overview>Web remote for the Denon AVR-S660H receiver, for phones, tablets and computers: volume, inputs, sound modes, Zone 2, speaker levels, Audyssey and more. Finds the receiver on your network on the first start, or starts a demo without one. Add it to your home screen.</Overview>
+  <Overview>Web remote for Denon receivers, for phones, tablets and computers: volume, inputs, sound modes, Zone 2, speaker levels, Audyssey and more. Finds the receiver on your network on the first start, or starts a demo without one. Add it to your home screen. Tested with the Denon AVR-S660H; other Denon and Marantz network receivers will likely work too. An independent project, not made or supported by Denon.</Overview>
   <Category>HomeAutomation: Tools:</Category>
   <WebUI>http://[IP]:[PORT:24660]/</WebUI>
-  <TemplateURL/>
+  <TemplateURL>https://raw.githubusercontent.com/TRENX-TB/Denon-AVR-Web-App/main/unraid/denon-avr-web.xml</TemplateURL>
   <Icon>https://raw.githubusercontent.com/TRENX-TB/Denon-AVR-Web-App/main/docs/icon.png</Icon>
   <ExtraParams>--restart=unless-stopped --read-only --cap-drop=ALL --security-opt=no-new-privileges:true</ExtraParams>
   <PostArgs/>
@@ -20,7 +20,7 @@
   <DateInstalled/>
   <DonateText/>
   <DonateLink/>
-  <Requires>Build the image on the Unraid server first: see "Unraid" in the README.</Requires>
+  <Requires>A Denon receiver on the same network. Tested with the AVR-S660H; other Denon and Marantz network receivers will likely work.</Requires>
 
   <Config Name="Web UI Port" Target="24660" Default="24660" Mode="tcp" Description="Port of the web app. On a custom network (br0) the app has an IP address of its own: open http://THAT-IP:24660." Type="Port" Display="always" Required="true" Mask="false">24660</Config>
   <Config Name="Appdata" Target="/config" Default="/mnt/user/appdata/denon-avr-web" Mode="rw" Description="One small file: the receiver's address and a few choices." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/denon-avr-web</Config>

@@ -1,0 +1,56 @@
+# Publishes the image that Unraid and others download: ghcr.io/trenx-tb/denon-avr-web-app, tagged with the version and as latest.
+# Runs for every release, or by hand (Actions > Publish > Run workflow) to pick up newer security fixes in the base image.
+name: Publish
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: publish
+
+jobs:
+  image:
+    if: ${{ github.event_name == 'release' || github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write # only this job, and only this repository's image
+    env:
+      IMAGE: ghcr.io/trenx-tb/denon-avr-web-app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: The version, which a release's tag has to match
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(jq -er .version web/package.json)
+          if [ -n "$TAG" ] && [ "$TAG" != "v$version" ]; then echo "The tag is $TAG, but the app says $version"; exit 1; fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Build
+        run: docker build --pull --label "org.opencontainers.image.version=$VERSION" -t "$IMAGE:$VERSION" -t "$IMAGE:latest" .
+      - name: It starts, locked down
+        run: |
+          docker run -d --name app --read-only --cap-drop ALL --security-opt no-new-privileges:true -p 24660:24660 "$IMAGE:$VERSION"
+          curl -fsS --retry 20 --retry-all-errors --retry-delay 1 http://localhost:24660/api/app | grep -F "\"version\":\"$VERSION\""
+          docker rm -f app
+      - name: Known vulnerabilities in the image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}:latest
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Publish
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$VERSION"
+          docker push "$IMAGE:latest"
+          docker logout ghcr.io
